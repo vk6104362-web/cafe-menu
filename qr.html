@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QR code maker</title>
+<style>
+:root{--bg:#000;--card:#14110a;--gold:#d4af37;--text:#f5eedc;--muted:#a89f89}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--text);font:16px/1.5 Figtree,sans-serif;padding-bottom:100px;color-scheme:dark}
+h1,h2,h3{font-family:Marcellus,serif;font-weight:400;color:var(--gold)}
+header{text-align:center;padding:36px 16px 22px;margin:10px;border:3px double var(--gold);border-radius:120px 120px 0 0}
+h1{font-size:clamp(2rem,9vw,3.4rem);line-height:1.15}
+header p{color:var(--muted)}
+nav{position:sticky;top:0;background:var(--bg);display:flex;gap:8px;overflow-x:auto;padding:10px 16px;justify-content:safe center;z-index:2}
+button,.gold{font:600 1rem Figtree,sans-serif;cursor:pointer;border:1px solid var(--gold);border-radius:6px;padding:9px 16px;background:none;color:var(--gold);white-space:nowrap}
+.gold,nav .on{background:var(--gold);color:#000;text-align:center;text-decoration:none;display:block}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+main{max-width:980px;margin:auto;padding:12px 16px;display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.dish{display:flex;gap:14px;background:var(--card);border-bottom:1px solid #4a3d14;padding:12px;border-radius:8px}
+.photo{width:104px;height:104px;flex:none;border-radius:52px 52px 6px 6px;overflow:hidden;background:#2a230f;display:grid;place-items:center;font-size:2.6rem}
+.photo>*{grid-area:1/1}
+.photo img{width:100%;height:100%;object-fit:cover;z-index:1}
+.info{flex:1}
+h3{font-size:1.15rem}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px}
+.qty{display:flex;align-items:center;gap:10px}
+.qty button{padding:3px 13px}
+#bar{position:fixed;left:16px;right:16px;bottom:calc(14px + env(safe-area-inset-bottom));max-width:520px;margin:auto;padding:15px;z-index:3}
+dialog{margin:auto;width:min(94vw,460px);max-height:90vh;background:var(--card);color:var(--text);border:1px solid var(--gold);border-radius:14px;padding:20px}
+dialog::backdrop{background:#000c}
+.close{float:right}
+#new{float:none}
+.line{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #3a3012;clear:both}
+.total{display:flex;justify-content:space-between;font-size:1.25rem;margin:14px 0}
+form,#done,#upi{display:grid;gap:12px}
+input:not([type=radio]){width:100%;padding:11px;border-radius:6px;border:1px solid #6b5a22;background:#000;color:var(--text);font:inherit}
+fieldset{border:0;display:flex;gap:24px}
+input[type=radio]{accent-color:var(--gold)}
+.qr{background:#fff;padding:12px;width:max-content;margin:auto;border-radius:8px}
+</style>
+</head>
+<body>
+<dialog open>
+  <h2>Table QR code</h2>
+  <form id="f">
+    <label>Published menu link <input id="url" type="url" required placeholder="https://your-site.netlify.app/"></label>
+    <label>Table number (optional) <input id="table" type="number" min="1"></label>
+    <button class="gold">Make QR code</button>
+  </form>
+  <div id="out" class="qr" style="margin-top:16px" hidden></div>
+  <p id="hint" hidden>Long-press or right-click the code to save it. Test it with your phone before printing.</p>
+</dialog>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+document.getElementById("f").onsubmit = e => {
+  e.preventDefault();
+  const u = new URL(document.getElementById("url").value);
+  const t = document.getElementById("table").value;
+  if(t) u.searchParams.set("table", t);
+  const out = document.getElementById("out");
+  out.innerHTML = "";
+  out.hidden = document.getElementById("hint").hidden = false;
+  new QRCode(out, {text:u.href, width:240, height:240, correctLevel:QRCode.CorrectLevel.M});
+};
+</script>
+</body>
+</html>
